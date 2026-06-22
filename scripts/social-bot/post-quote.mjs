@@ -29,13 +29,13 @@ const MAX_POST_LENGTH = 240;
 // ---------------------------------------------------------------------------
 
 /**
- * Fetch the highest-scored quote from bash.dog via the public LLM API.
- * Pulls a batch and picks the top score client-side (the LLM endpoint is
- * public and needs no credentials).
+ * Fetch a quote-of-the-day from bash.dog via the public API.
+ * Pulls the top-scored quotes and picks one at random for daily variety
+ * (so a daily cron doesn't post the same #1 quote every time). No auth needed.
  * @returns {Promise<{id: string, content: string, source?: string, score: number}>}
  */
 async function fetchTopQuote() {
-  const res = await fetch(`${BASH_DOG_API}/llm?limit=50`, {
+  const res = await fetch(`${BASH_DOG_API}/quotes?sort=top&limit=30`, {
     headers: { 'Content-Type': 'application/json' },
   });
 
@@ -50,8 +50,8 @@ async function fetchTopQuote() {
     throw new Error('No quotes returned from bash.dog API.');
   }
 
-  // Pick the highest-scored quote in the batch.
-  return quotes.reduce((best, q) => ((q.score ?? 0) > (best.score ?? 0) ? q : best));
+  // Random pick among the top-scored quotes for daily variety.
+  return quotes[Math.floor(Math.random() * quotes.length)];
 }
 
 // ---------------------------------------------------------------------------
