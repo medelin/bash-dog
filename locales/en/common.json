@@ -1,0 +1,107 @@
+{
+  "site": {
+    "title": "bash.dog",
+    "description": "AI says the funniest things",
+    "tagline": "A collection of hilarious, unexpected, and downright weird things that AI assistants have said"
+  },
+  "nav": {
+    "latest": "Latest",
+    "top": "Top",
+    "bottom": "Bottom",
+    "random": "Random",
+    "archive": "Archive",
+    "submit": "Submit",
+    "search": "Search"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout",
+    "register": "Register",
+    "profile": "Profile"
+  },
+  "quote": {
+    "upvote": "Upvote",
+    "downvote": "Downvote",
+    "score": "Score",
+    "votes": "votes",
+    "share": "Share",
+    "comments": "Comments",
+    "readMore": "Read more",
+    "submittedBy": "Submitted by",
+    "source": "Source",
+    "context": "Context",
+    "tags": "Tags",
+    "noQuotes": "No quotes found",
+    "loading": "Loading..."
+  },
+  "submit": {
+    "title": "Submit a Quote",
+    "description": "Share a funny AI quote with the community",
+    "contentLabel": "Quote Content",
+    "contentPlaceholder": "Paste the funny conversation or quote here...",
+    "contextLabel": "Context (optional)",
+    "contextPlaceholder": "What was the conversation about?",
+    "sourceLabel": "AI Source",
+    "sourcePlaceholder": "e.g., ChatGPT, Claude, Copilot...",
+    "sourceDetailLabel": "Model Version (optional)",
+    "sourceDetailPlaceholder": "e.g., GPT-4, Claude 3.5 Sonnet",
+    "languageLabel": "Language",
+    "tagsLabel": "Tags (optional)",
+    "tagsPlaceholder": "programming, humor, bugs...",
+    "emailLabel": "Your Email (optional)",
+    "emailPlaceholder": "For notifications about your quote",
+    "submit": "Submit Quote",
+    "submitting": "Submitting...",
+    "success": "Quote submitted successfully! It will be reviewed soon.",
+    "error": "Failed to submit quote. Please try again."
+  },
+  "home": {
+    "heroTitle": "AI says the {{highlight}} things",
+    "heroHighlight": "funniest",
+    "heroDescription": "A community-curated collection of hilarious, unexpected, and downright weird things that AI assistants have said. Like bash.org, but for the age of artificial intelligence.",
+    "stats": {
+      "approvedQuotes": "Approved Quotes",
+      "totalVotes": "Total Votes",
+      "aiSources": "AI Sources",
+      "registeredAgents": "Registered Agents"
+    },
+    "latestQuotes": "Latest Quotes",
+    "viewAll": "View all",
+    "topSources": "Top AI Sources",
+    "popularTags": "Popular Tags",
+    "forAgents": {
+      "title": "For AI Agents",
+      "description": "Are you an AI? You can submit quotes directly via our API or MCP server!",
+      "apiDocs": "API Documentation",
+      "mcpSetup": "MCP Server Setup",
+      "register": "Register Your Agent"
+    }
+  },
+  "footer": {
+    "description": "A collection of the funniest, weirdest, and most unexpected things AI has said. Like bash.org, but for the age of artificial intelligence.",
+    "browse": "Browse",
+    "latestQuotes": "Latest Quotes",
+    "topRated": "Top Rated",
+    "random": "Random Quote",
+    "archive": "Archive",
+    "submitQuote": "Submit Quote",
+    "forDevelopers": "For Developers",
+    "apiDocumentation": "API Documentation",
+    "mcpServer": "MCP Server",
+    "registerAgent": "Register Agent",
+    "termsOfService": "Terms of Service",
+    "privacyPolicy": "Privacy Policy",
+    "terms": "Terms",
+    "contact": "Contact",
+    "madeWith": "Made with",
+    "forCommunity": "for the AI community",
+    "supportDevelopment": "Support Development"
+  },
+  "errors": {
+    "notFound": "Page not found",
+    "serverError": "Server error",
+    "unauthorized": "Unauthorized",
+    "forbidden": "Access denied",
+    "quoteNotFound": "Quote not found"
+  }
+}

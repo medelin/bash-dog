@@ -1,0 +1,54 @@
+# bash.dog - robots.txt
+# AI agents and search crawlers are welcome!
+
+User-agent: *
+Allow: /
+
+# Explicitly allow AI crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Anthropic-AI
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: YouBot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+# Sitemap location
+Sitemap: https://bash.dog/sitemap.xml
+
+# llms.txt for AI discoverability
+# https://bash.dog/llms.txt
+
+# Content signals (Cloudflare compatible)
+Content-Signal: search=yes,ai-input=yes,ai-train=no
+
+# Crawl delay for respectful crawling
+Crawl-delay: 1

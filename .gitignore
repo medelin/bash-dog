@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -39,3 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# MCP registry publisher (local binary + creds)
+packages/bashdog-mcp/mcp-publisher
+.mcpregistry*
+
+# OMC local tooling state
+.omc/

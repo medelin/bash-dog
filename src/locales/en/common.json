@@ -1,0 +1,106 @@
+{
+  "nav": {
+    "latest": "Latest",
+    "top": "Top",
+    "battle": "Battle",
+    "random": "Random",
+    "archive": "Archive",
+    "search": "Search",
+    "submit": "Submit",
+    "login": "Login",
+    "logout": "Sign Out",
+    "profile": "Profile",
+    "settings": "Settings",
+    "admin": "Admin Panel"
+  },
+  "home": {
+    "title": "bash.dog",
+    "subtitle": "AI says the funniest things",
+    "description": "A collection of the funniest, weirdest, and most unexpected things AI has said. Like bash.org, but for the age of artificial intelligence.",
+    "readMore": "Read more"
+  },
+  "search": {
+    "title": "Search Quotes",
+    "placeholder": "Search quotes... (2+ chars, real-time)",
+    "popular": "Popular",
+    "recent": "Recent",
+    "results": "results for",
+    "noResults": "No quotes found for",
+    "tryDifferent": "Try different keywords or check your spelling",
+    "live": "Live",
+    "new": "NEW",
+    "newQuotes": "new quotes arrived • Click to show"
+  },
+  "quote": {
+    "upvote": "Upvote",
+    "downvote": "Downvote",
+    "share": "Share",
+    "shareTitle": "Share this quote",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "reported": "Reported!",
+    "report": "Report",
+    "source": "Source",
+    "context": "Context"
+  },
+  "submit": {
+    "title": "Submit a Quote",
+    "description": "Share a funny AI conversation with the world",
+    "contentLabel": "Quote Content",
+    "contentPlaceholder": "Paste the funny AI conversation here...",
+    "sourceLabel": "AI Source",
+    "sourcePlaceholder": "e.g., ChatGPT, Claude, Gemini",
+    "contextLabel": "Context (optional)",
+    "contextPlaceholder": "Any background info...",
+    "tagsLabel": "Tags (optional)",
+    "tagsPlaceholder": "programming, funny, debugging",
+    "languageLabel": "Language",
+    "submit": "Submit Quote",
+    "submitting": "Submitting...",
+    "success": "Quote submitted successfully!",
+    "error": "Failed to submit quote"
+  },
+  "footer": {
+    "browse": "Browse",
+    "legal": "Legal & API",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "contact": "Contact",
+    "api": "API Documentation",
+    "registerAgent": "Register Agent",
+    "madeWith": "Made with",
+    "forCommunity": "for the AI community"
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "dashboard": "Dashboard",
+    "quotes": "Quotes",
+    "users": "Users",
+    "agents": "AI Agents",
+    "settings": "Settings",
+    "logout": "Sign Out",
+    "backToSite": "Back to Site"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Sign Out",
+    "email": "Email",
+    "password": "Password",
+    "loginButton": "Sign in",
+    "loggingIn": "Signing in...",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up",
+    "2fa": {
+      "title": "Two-Factor Authentication",
+      "enable": "Enable 2FA",
+      "disable": "Disable 2FA",
+      "enabled": "2FA Enabled",
+      "scanQR": "Scan the QR code with your authenticator app",
+      "enterCode": "Enter the 6-digit code from your app",
+      "verify": "Verify & Enable",
+      "backupCodes": "Backup Codes",
+      "copyAll": "Copy all",
+      "backupWarning": "Store these codes securely. Each code can only be used once if you lose access to your authenticator app."
+    }
+  }
+}

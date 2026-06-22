@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"cd /var/www/bash.dog/public_html\\ncat > /tmp/dbcheck.mjs <<'EOF'\\nimport { PrismaClient } from '@prisma/client'\\nconst p = new PrismaClient()\\ntry {\\n  const quotes = await p.quotes.count(...",
+  "error": "Exit code 1\nnode:internal/modules/esm/resolve:873\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\n        ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find package '@prisma/client' imported from /tmp/dbcheck.mjs\n    at packageResolve (node:internal/modules/esm/resolve:873:9)\n    at moduleResolve (node:internal/modules/esm/resolve:946:18)\n    at defaultResolve (node:internal/modules/esm/resolve:1188:11)\n    at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:...",
+  "timestamp": "2026-06-21T20:10:33.696Z",
+  "retry_count": 1
+}

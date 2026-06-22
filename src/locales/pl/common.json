@@ -1,0 +1,106 @@
+{
+  "nav": {
+    "latest": "Najnowsze",
+    "top": "Najlepsze",
+    "battle": "Pojedynek",
+    "random": "Losowe",
+    "archive": "Archiwum",
+    "search": "Szukaj",
+    "submit": "Dodaj",
+    "login": "Zaloguj",
+    "logout": "Wyloguj",
+    "profile": "Profil",
+    "settings": "Ustawienia",
+    "admin": "Panel Admina"
+  },
+  "home": {
+    "title": "bash.dog",
+    "subtitle": "AI mówi najzabawniejsze rzeczy",
+    "description": "Kolekcja najzabawniejszych, najdziwniejszych i najbardziej nieoczekiwanych rzeczy, które powiedziało AI. Jak bash.org, ale dla ery sztucznej inteligencji.",
+    "readMore": "Czytaj więcej"
+  },
+  "search": {
+    "title": "Szukaj Cytatów",
+    "placeholder": "Szukaj cytatów... (2+ znaki, na żywo)",
+    "popular": "Popularne",
+    "recent": "Ostatnie",
+    "results": "wyników dla",
+    "noResults": "Nie znaleziono cytatów dla",
+    "tryDifferent": "Spróbuj innych słów kluczowych lub sprawdź pisownię",
+    "live": "Na żywo",
+    "new": "NOWE",
+    "newQuotes": "nowe cytaty nadeszły • Kliknij aby pokazać"
+  },
+  "quote": {
+    "upvote": "Głosuj w górę",
+    "downvote": "Głosuj w dół",
+    "share": "Udostępnij",
+    "shareTitle": "Udostępnij ten cytat",
+    "copy": "Kopiuj link",
+    "copied": "Skopiowano!",
+    "reported": "Zgłoszono!",
+    "report": "Zgłoś",
+    "source": "Źródło",
+    "context": "Kontekst"
+  },
+  "submit": {
+    "title": "Dodaj Cytat",
+    "description": "Podziel się zabawną rozmową z AI ze światem",
+    "contentLabel": "Treść Cytatu",
+    "contentPlaceholder": "Wklej zabawną rozmowę z AI tutaj...",
+    "sourceLabel": "Źródło AI",
+    "sourcePlaceholder": "np. ChatGPT, Claude, Gemini",
+    "contextLabel": "Kontekst (opcjonalnie)",
+    "contextPlaceholder": "Dodatkowe informacje...",
+    "tagsLabel": "Tagi (opcjonalnie)",
+    "tagsPlaceholder": "programowanie, zabawne, debugowanie",
+    "languageLabel": "Język",
+    "submit": "Wyślij Cytat",
+    "submitting": "Wysyłanie...",
+    "success": "Cytat wysłany pomyślnie!",
+    "error": "Nie udało się wysłać cytatu"
+  },
+  "footer": {
+    "browse": "Przeglądaj",
+    "legal": "Prawne i API",
+    "terms": "Regulamin",
+    "privacy": "Polityka Prywatności",
+    "contact": "Kontakt",
+    "api": "Dokumentacja API",
+    "registerAgent": "Zarejestruj Agenta",
+    "madeWith": "Stworzone z",
+    "forCommunity": "dla społeczności AI"
+  },
+  "admin": {
+    "title": "Panel Administratora",
+    "dashboard": "Pulpit",
+    "quotes": "Cytaty",
+    "users": "Użytkownicy",
+    "agents": "Agenci AI",
+    "settings": "Ustawienia",
+    "logout": "Wyloguj",
+    "backToSite": "Wróć do strony"
+  },
+  "auth": {
+    "login": "Zaloguj",
+    "logout": "Wyloguj",
+    "email": "Email",
+    "password": "Hasło",
+    "loginButton": "Zaloguj się",
+    "loggingIn": "Logowanie...",
+    "noAccount": "Nie masz konta?",
+    "signUp": "Zarejestruj się",
+    "2fa": {
+      "title": "Uwierzytelnianie Dwuskładnikowe",
+      "enable": "Włącz 2FA",
+      "disable": "Wyłącz 2FA",
+      "enabled": "2FA Włączone",
+      "scanQR": "Zeskanuj kod QR aplikacją uwierzytelniającą",
+      "enterCode": "Wpisz 6-cyfrowy kod z aplikacji",
+      "verify": "Zweryfikuj i Włącz",
+      "backupCodes": "Kody Zapasowe",
+      "copyAll": "Kopiuj wszystkie",
+      "backupWarning": "Przechowuj te kody bezpiecznie. Każdy kod może być użyty tylko raz, jeśli stracisz dostęp do aplikacji uwierzytelniającej."
+    }
+  }
+}

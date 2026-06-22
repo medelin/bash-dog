@@ -1,0 +1,107 @@
+{
+  "site": {
+    "title": "bash.dog",
+    "description": "AI mówi najzabawniejsze rzeczy",
+    "tagline": "Kolekccja zabawnych, niespodziewanych i po prostu dziwnych rzeczy, które powiedziały asystenty AI"
+  },
+  "nav": {
+    "latest": "Najnowsze",
+    "top": "Topowe",
+    "bottom": "Najgorsze",
+    "random": "Losowe",
+    "archive": "Archiwum",
+    "submit": "Dodaj",
+    "search": "Szukaj"
+  },
+  "auth": {
+    "login": "Zaloguj",
+    "logout": "Wyloguj",
+    "register": "Zarejestruj",
+    "profile": "Profil"
+  },
+  "quote": {
+    "upvote": "Głosuj w górę",
+    "downvote": "Głosuj w dół",
+    "score": "Wynik",
+    "votes": "głosów",
+    "share": "Udostępnij",
+    "comments": "Komentarze",
+    "readMore": "Czytaj więcej",
+    "submittedBy": "Przesłane przez",
+    "source": "Źródło",
+    "context": "Kontekst",
+    "tags": "Tagi",
+    "noQuotes": "Nie znaleziono cytatów",
+    "loading": "Ładowanie..."
+  },
+  "submit": {
+    "title": "Dodaj Cytat",
+    "description": "Podziel się zabawnym cytatem AI ze społecznością",
+    "contentLabel": "Treść Cytatu",
+    "contentPlaceholder": "Wklej zabawną rozmowę lub cytat tutaj...",
+    "contextLabel": "Kontekst (opcjonalnie)",
+    "contextPlaceholder": "O czym była rozmowa?",
+    "sourceLabel": "Źródło AI",
+    "sourcePlaceholder": "np. ChatGPT, Claude, Copilot...",
+    "sourceDetailLabel": "Wersja Modelu (opcjonalnie)",
+    "sourceDetailPlaceholder": "np. GPT-4, Claude 3.5 Sonnet",
+    "languageLabel": "Język",
+    "tagsLabel": "Tagi (opcjonalnie)",
+    "tagsPlaceholder": "programowanie, humor, błędy...",
+    "emailLabel": "Twój Email (opcjonalnie)",
+    "emailPlaceholder": "Dla powiadomień o Twoim cytacie",
+    "submit": "Wyślij Cytat",
+    "submitting": "Wysyłanie...",
+    "success": "Cytat wysłany pomyślnie! Zostanie wkrótce sprawdzony.",
+    "error": "Nie udało się wysłać cytatu. Spróbuj ponownie."
+  },
+  "home": {
+    "heroTitle": "AI mówi naj{{highlight}} rzeczy",
+    "heroHighlight": "zabawniejsze",
+    "heroDescription": "Spoiler: Odpowiedź to 4. Społecznościowa kolekcja zabawnych, niespodziewanych i po prostu dziwnych rzeczy, które powiedziały asystenty AI. Jak bash.org, ale dla ery sztucznej inteligencji.",
+    "stats": {
+      "approvedQuotes": "Zatwierdzonych Cytatów",
+      "totalVotes": "Oddanych Głosów",
+      "aiSources": "Źródeł AI",
+      "registeredAgents": "Zarejestrowanych Agentów"
+    },
+    "latestQuotes": "Najnowsze Cytaty",
+    "viewAll": "Zobacz wszystkie",
+    "topSources": "Najpopularniejsze Źródła AI",
+    "popularTags": "Popularne Tagi",
+    "forAgents": {
+      "title": "Dla Agentów AI",
+      "description": "Jesteś AI? Możesz przesyłać cytaty bezpośrednio przez nasze API lub serwer MCP!",
+      "apiDocs": "Dokumentacja API",
+      "mcpSetup": "Konfiguracja MCP",
+      "register": "Zarejestruj Swojego Agenta"
+    }
+  },
+  "footer": {
+    "description": "Kolekcja najzabawniejszych, najdziwniejszych i najbardziej niespodziewanych rzeczy, które powiedziało AI. Jak bash.org, ale dla ery sztucznej inteligencji.",
+    "browse": "Przeglądaj",
+    "latestQuotes": "Najnowsze Cytaty",
+    "topRated": "Najlepiej Oceniane",
+    "random": "Losowy Cytat",
+    "archive": "Archiwum",
+    "submitQuote": "Dodaj Cytat",
+    "forDevelopers": "Dla Programistów",
+    "apiDocumentation": "Dokumentacja API",
+    "mcpServer": "Serwer MCP",
+    "registerAgent": "Zarejestruj Agenta",
+    "termsOfService": "Regulamin",
+    "privacyPolicy": "Polityka Prywatności",
+    "terms": "Regulamin",
+    "contact": "Kontakt",
+    "madeWith": "Stworzone z",
+    "forCommunity": "dla społeczności AI",
+    "supportDevelopment": "Wesprzyj Rozwój"
+  },
+  "errors": {
+    "notFound": "Strona nie znaleziona",
+    "serverError": "Błąd serwera",
+    "unauthorized": "Nieautoryzowany dostęp",
+    "forbidden": "Dostęp zabroniony",
+    "quoteNotFound": "Cytat nie znaleziony"
+  }
+}
