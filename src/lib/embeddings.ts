@@ -40,19 +40,3 @@ export function cosineSimilarity(a: number[], b: number[]): number {
 
   return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB))
 }
-
-// SQL for pgvector similarity search
-export function vectorSearchSQL(embedding: number[], limit: number = 20): string {
-  const vectorString = `[${embedding.join(',')}]`
-  return `
-    SELECT 
-      id, content, source, "sourceDetail", context, language, 
-      upvotes, downvotes, score, "createdAt", "publishedAt",
-      1 - (embedding <=> '${vectorString}'::vector) as similarity
-    FROM quotes
-    WHERE status = 'APPROVED'
-      AND embedding IS NOT NULL
-    ORDER BY embedding <=> '${vectorString}'::vector
-    LIMIT ${limit}
-  `
-}
