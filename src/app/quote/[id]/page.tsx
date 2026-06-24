@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
+import { safeJsonLd } from '@/lib/jsonld'
 import { QuoteCard } from '@/components/QuoteCard'
 import { ShareButtons } from '@/components/ShareButtons'
 
@@ -69,7 +70,7 @@ export default async function QuotePage({ params }: PageProps) {
     <div className="container mx-auto px-4 py-8">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       {/* Back link */}
       <Link

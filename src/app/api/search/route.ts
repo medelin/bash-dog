@@ -1,6 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+/** Escape HTML so user-submitted quote content can't inject markup (XSS). */
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+/**
+ * Make a ts_headline result safe to render as HTML.
+ * ts_headline wraps matches in <mark>…</mark> but does NOT escape the source
+ * text, so any HTML in the (user-submitted) quote would execute. We escape the
+ * whole string first — neutralizing all markup — then re-enable only our own
+ * <mark> tags. Any injected <script> stays escaped and inert.
+ */
+function safeHighlight(headline: string | null): string | null {
+  if (!headline) return headline
+  return escapeHtml(headline)
+    .replace(/&lt;mark&gt;/g, '<mark>')
+    .replace(/&lt;\/mark&gt;/g, '</mark>')
+}
+
+interface SearchRow {
+  highlighted: string | null
+  [key: string]: unknown
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const q = searchParams.get('q')
@@ -41,8 +65,14 @@ export async function GET(request: NextRequest) {
     `
     const total = Number(countResult[0].count)
 
+    // Neutralize any HTML in the highlighted snippets (stored-XSS defense).
+    const safeQuotes = (quotes as SearchRow[]).map((q) => ({
+      ...q,
+      highlighted: safeHighlight(q.highlighted),
+    }))
+
     return NextResponse.json({
-      quotes,
+      quotes: safeQuotes,
       pagination: {
         page,
         limit,

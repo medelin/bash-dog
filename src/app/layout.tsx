@@ -7,6 +7,7 @@ import "./globals.css"
 import { Providers } from "@/components/Providers"
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
+import { safeJsonLd } from "@/lib/jsonld"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -138,7 +139,7 @@ export default async function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
         />
       </head>
       <body
