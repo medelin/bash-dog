@@ -29,7 +29,7 @@ export async function findDuplicate(content: string): Promise<DuplicateMatch | n
   try {
     const exact = await prisma.$queryRaw<{ id: string }[]>`
       SELECT "id" FROM "quotes"
-      WHERE lower(trim("content")) = ${normalized}
+      WHERE regexp_replace(lower(trim("content")), '\s+', ' ', 'g') = ${normalized}
         AND "status" <> 'REJECTED'
       LIMIT 1
     `

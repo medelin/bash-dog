@@ -1,26 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import { getSupabaseSession } from '@/lib/supabase/auth'
 
 // GET /api/quotes - List quotes
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    
+
     const page = parseInt(searchParams.get('page') || '1')
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50)
     const sort = searchParams.get('sort') || 'latest'
-    const status = searchParams.get('status') || 'APPROVED'
+    const requestedStatus = searchParams.get('status')
     const language = searchParams.get('language') || undefined
 
-    const where: any = {
-      status,
+    // Ignore a client-supplied status for unauthenticated callers — hardcode
+    // APPROVED. Only an admin/moderator session may request PENDING/REJECTED.
+    let status: string = 'APPROVED'
+    if (requestedStatus) {
+      const session = await getSupabaseSession()
+      if (session?.user?.role === 'ADMIN' || session?.user?.role === 'MODERATOR') {
+        status = requestedStatus
+      }
+    }
+
+    const where: Prisma.quotesWhereInput = {
+      status: status as Prisma.quotesWhereInput['status'],
     }
 
     if (language) {
-      where.language = language
+      where.language = language as Prisma.quotesWhereInput['language']
     }
 
-    const orderBy: any = {}
+    const orderBy: Prisma.quotesOrderByWithRelationInput = {}
     switch (sort) {
       case 'top':
         orderBy.score = 'desc'

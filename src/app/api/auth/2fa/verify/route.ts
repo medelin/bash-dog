@@ -47,10 +47,12 @@ export async function POST(request: NextRequest) {
     // Decrypt secret
     const secret = decrypt(dbUser.twoFactorSecret)
 
-    // Verify token
-    const isValid = verify({ token, secret })
+    // Verify token. otplib's verify() is ASYNC (returns Promise<{ valid, delta }>).
+    // It must be awaited and its `.valid` checked — otherwise the truthy Promise
+    // makes every token pass, silently bypassing 2FA enrollment.
+    const result = await verify({ token, secret })
 
-    if (!isValid) {
+    if (!result.valid) {
       return NextResponse.json(
         { error: 'Invalid token' },
         { status: 400 }

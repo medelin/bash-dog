@@ -1,16 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { createHash } from 'crypto'
 import { sendNewQuotePendingEmail } from '@/lib/email'
-import { getClientIp } from '@/lib/client-ip'
+import { getClientIp, hashIp } from '@/lib/client-ip'
 import { findDuplicate, storeEmbedding } from '@/lib/dedup'
+import { validSources } from '@/lib/sources'
+import { normalizeTag } from '@/lib/tags'
 import { v4 as uuidv4 } from 'uuid'
-
-function hashIP(ip: string): string {
-  const secret = process.env.NEXTAUTH_SECRET
-  if (!secret) throw new Error('NEXTAUTH_SECRET is required for IP hashing')
-  return createHash('sha256').update(ip + secret).digest('hex')
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -42,14 +37,6 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate source
-    const validSources = [
-      'CHATGPT', 'CLAUDE', 'GEMINI', 'GROK', 'PERPLEXITY',
-      'GITHUB_COPILOT', 'CURSOR', 'OPENCODE', 'ZED_AI',
-      'CODEIUM', 'WINDSURF', 'OLLAMA', 'LM_STUDIO',
-      'GPT4ALL', 'CLAUDE_CODE', 'DEVIN', 'AIDER',
-      'SWE_AGENT', 'OTHER'
-    ]
-
     if (!validSources.includes(source)) {
       return NextResponse.json(
         { error: 'Invalid AI source' },
@@ -67,7 +54,7 @@ export async function POST(request: NextRequest) {
 
     // Get IP hash for spam prevention (anti-spoof: trusts proxy hops, not raw XFF)
     const clientIP = getClientIp(request)
-    const ipHash = hashIP(clientIP)
+    const ipHash = hashIp(clientIP)
 
     // Check for recent submissions from same IP (rate limiting)
     const recentSubmissions = await prisma.quotes.count({
@@ -120,7 +107,7 @@ export async function POST(request: NextRequest) {
       for (const tagName of tags) {
         if (typeof tagName === 'string' && tagName.trim()) {
           // Create or find tag
-          const slug = tagName.trim().toLowerCase().replace(/[^a-z0-9]/g, '-')
+          const { name, slug } = normalizeTag(tagName)
           let tag = await prisma.tags.findUnique({
             where: { slug }
           })
@@ -129,7 +116,7 @@ export async function POST(request: NextRequest) {
             tag = await prisma.tags.create({
               data: {
                 id: uuidv4(),
-                name: tagName.trim(),
+                name,
                 slug,
               }
             })

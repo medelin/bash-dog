@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -30,6 +31,15 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Only allow sharing quotes that exist and are publicly approved.
+    const quote = await prisma.quotes.findUnique({
+      where: { id: quoteId, status: 'APPROVED' },
+      select: { id: true },
+    })
+    if (!quote) {
+      return NextResponse.json({ error: 'Quote not found' }, { status: 404 })
+    }
+
     // Create share record
     const share = await prisma.shares.create({
       data: {
@@ -57,7 +67,7 @@ export async function POST(request: NextRequest) {
           data: updateData,
         })
       } else {
-        const initialData: Record<string, string | number | Date> = {
+        const initialData: Prisma.quote_share_countsUncheckedCreateInput = {
           quoteId,
           twitter: 0,
           facebook: 0,
@@ -70,10 +80,14 @@ export async function POST(request: NextRequest) {
           total: 1,
           updatedAt: new Date(),
         }
-        initialData[platform.toLowerCase()] = 1
+        const platformField = platform.toLowerCase() as keyof Omit<
+          Prisma.quote_share_countsUncheckedCreateInput,
+          'quoteId' | 'total' | 'updatedAt'
+        >
+        initialData[platformField] = 1
 
         await tx.quote_share_counts.create({
-          data: initialData as any,
+          data: initialData,
         })
       }
     })

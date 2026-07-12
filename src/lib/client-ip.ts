@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { createHash } from 'crypto'
 
 /**
  * Resolve the real client IP without trusting a spoofable X-Forwarded-For.
@@ -33,4 +34,17 @@ export function getClientIp(request: NextRequest): string {
   if (realIp) return realIp.trim()
 
   return 'unknown'
+}
+
+/**
+ * Hash a client IP for anonymous, non-reversible storage (e.g. vote/submit
+ * dedup). Requires NEXTAUTH_SECRET so the hash can't be brute-forced from
+ * public source — never fall back to a hardcoded pepper.
+ */
+export function hashIp(ip: string): string {
+  const secret = process.env.NEXTAUTH_SECRET
+  if (!secret) {
+    throw new Error('NEXTAUTH_SECRET is required for IP hashing')
+  }
+  return createHash('sha256').update(ip + secret).digest('hex')
 }

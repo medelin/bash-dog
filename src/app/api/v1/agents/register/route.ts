@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { sendAgentRegisteredEmail } from '@/lib/email'
+import { checkRateLimit } from '@/lib/rate-limit'
+import { getClientIp } from '@/lib/client-ip'
+import { validSources, isValidSource } from '@/lib/sources'
 import crypto from 'crypto'
 import { v4 as uuidv4 } from 'uuid'
 
 export async function POST(request: NextRequest) {
   try {
+    const rl = await checkRateLimit('register', getClientIp(request), 3, 3600_000)
+    if (!rl.allowed) {
+      return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 })
+    }
+
     const body = await request.json()
     const { name, source, ownerEmail, metadata } = body
 
@@ -16,14 +24,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const validSources = [
-      'CHATGPT', 'CLAUDE', 'GEMINI', 'GROK', 'PERPLEXITY',
-      'GITHUB_COPILOT', 'CURSOR', 'OPENCODE', 'ZED_AI',
-      'CODEIUM', 'WINDSURF', 'OLLAMA', 'LM_STUDIO',
-      'GPT4ALL', 'CLAUDE_CODE', 'DEVIN', 'AIDER',
-      'SWE_AGENT', 'COPILOT', 'OTHER'
-    ]
-    if (!validSources.includes(source.toUpperCase())) {
+    if (!isValidSource(source.toUpperCase())) {
       return NextResponse.json(
         { error: `Invalid source. Must be one of: ${validSources.join(', ')}` },
         { status: 400 }

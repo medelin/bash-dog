@@ -10,6 +10,7 @@ export function TwoFactorSettings() {
   const [qrCode, setQrCode] = useState('')
   const [secret, setSecret] = useState('')
   const [token, setToken] = useState('')
+  const [disableToken, setDisableToken] = useState('')
   const [backupCodes, setBackupCodes] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -83,11 +84,20 @@ export function TwoFactorSettings() {
   }
 
   const handleDisable = async () => {
+    if (!disableToken.trim()) {
+      setError('Enter your current 2FA code or a backup code')
+      return
+    }
+
     setLoading(true)
     setError('')
 
     try {
-      const response = await fetch('/api/auth/2fa/disable', { method: 'POST' })
+      const response = await fetch('/api/auth/2fa/disable', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: disableToken.trim() }),
+      })
       const data = await response.json()
 
       if (!response.ok) throw new Error(data.error || 'Failed to disable 2FA')
@@ -95,6 +105,7 @@ export function TwoFactorSettings() {
       setIsEnabled(false)
       setStep('initial')
       setToken('')
+      setDisableToken('')
       setBackupCodes([])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to disable 2FA')
@@ -165,6 +176,22 @@ export function TwoFactorSettings() {
           </p>
         </div>
 
+        <div>
+          <label className="block text-sm font-medium text-[var(--foreground)] mb-2">
+            Enter your current 2FA code or a backup code to confirm:
+          </label>
+          <input
+            type="text"
+            value={disableToken}
+            onChange={(e) => setDisableToken(e.target.value)}
+            placeholder="000000"
+            maxLength={10}
+            className="w-full px-4 py-2 rounded-lg bg-[var(--input)] border border-[var(--border)]
+                     text-[var(--foreground)] text-center text-xl font-mono tracking-widest
+                     focus:border-[var(--primary)] focus:outline-none"
+          />
+        </div>
+
         {error && (
           <div className="p-3 rounded-lg bg-[var(--error)]/10 border border-[var(--error)]/30 text-[var(--error)] text-sm flex items-center gap-2">
             <AlertCircle className="w-4 h-4" />
@@ -175,13 +202,16 @@ export function TwoFactorSettings() {
         <div className="flex gap-3">
           <button
             onClick={handleDisable}
-            disabled={loading}
+            disabled={loading || !disableToken.trim()}
             className="btn btn-primary flex items-center gap-2 bg-[var(--error)]"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldOff className="w-4 h-4" />}
             Yes, Disable 2FA
           </button>
-          <button onClick={() => setStep('success')} className="btn btn-secondary">
+          <button
+            onClick={() => { setStep('success'); setDisableToken(''); setError('') }}
+            className="btn btn-secondary"
+          >
             Cancel
           </button>
         </div>

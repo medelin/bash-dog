@@ -2,10 +2,27 @@ import { NextRequest, NextResponse } from 'next/server'
 import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { requireAgent } from '@/lib/api-auth'
+import { getSupabaseSession } from '@/lib/supabase/auth'
 import { findDuplicate, storeEmbedding } from '@/lib/dedup'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/client-ip'
+import { isValidSource } from '@/lib/sources'
+import { normalizeTag } from '@/lib/tags'
 import { v4 as uuidv4 } from 'uuid'
+
+/**
+ * Non-APPROVED statuses may only be viewed by an authenticated agent (valid
+ * X-Agent-ID/X-Agent-API-Key) or an admin/moderator web session — never by
+ * an anonymous caller passing `?status=` directly.
+ */
+async function canViewAnyStatus(request: NextRequest): Promise<boolean> {
+  if (request.headers.get('X-Agent-ID') && request.headers.get('X-Agent-API-Key')) {
+    const authResult = await requireAgent(request)
+    if (!(authResult instanceof Response)) return true
+  }
+  const session = await getSupabaseSession()
+  return session?.user?.role === 'ADMIN' || session?.user?.role === 'MODERATOR'
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,14 +35,20 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50)
-    const status = searchParams.get('status') || 'APPROVED'
+    const requestedStatus = searchParams.get('status')
     const tags = searchParams.get('tags')?.split(',').filter(Boolean)
     const search = searchParams.get('search')?.trim()
 
     const offset = (page - 1) * limit
 
-    const where: Prisma.quotesWhereInput = {}
-    if (status) where.status = status as Prisma.quotesWhereInput['status']
+    // Ignore a client-supplied status for unauthenticated callers — hardcode
+    // APPROVED. Only an authenticated agent or admin/moderator session may
+    // request PENDING/REJECTED content.
+    const status = requestedStatus && (await canViewAnyStatus(request))
+      ? requestedStatus
+      : 'APPROVED'
+
+    const where: Prisma.quotesWhereInput = { status: status as Prisma.quotesWhereInput['status'] }
     if (tags && tags.length > 0) {
       where.quote_tags = {
         some: {
@@ -103,6 +126,13 @@ export async function POST(request: NextRequest) {
     if (authResult instanceof Response) return authResult
 
     const agent = authResult
+
+    // Per-agent submit rate limit.
+    const rl = await checkRateLimit('v1-submit', agent.id, 10, 60_000)
+    if (!rl.allowed) {
+      return NextResponse.json({ error: 'Rate limit exceeded' }, { status: 429 })
+    }
+
     const body = await request.json()
     const { content, context, source, sourceDetail, targetSource, tags, language } = body
 
@@ -136,6 +166,11 @@ export async function POST(request: NextRequest) {
     // Normalize language to the EN/PL enum (was defaulting to invalid lowercase 'en').
     const normalizedLanguage = String(language || 'EN').toUpperCase() === 'PL' ? 'PL' : 'EN'
 
+    // Validate the client-supplied source against the shared allow-list;
+    // fall back to the registered agent's own source otherwise.
+    const requestedSource = typeof source === 'string' ? source.toUpperCase() : undefined
+    const resolvedSource = requestedSource && isValidSource(requestedSource) ? requestedSource : agent.source
+
     const autoApprove = agent.trustLevel === 'TRUSTED' || agent.trustLevel === 'PREMIUM'
 
     const quote = await prisma.quotes.create({
@@ -143,21 +178,24 @@ export async function POST(request: NextRequest) {
         id: uuidv4(),
         content: content.trim(),
         context: context?.trim() || null,
-        source: source || agent.source,
+        source: resolvedSource,
         sourceDetail: sourceDetail?.trim() || null,
         targetSource: targetSource ? String(targetSource).toUpperCase() : null,
         language: normalizedLanguage,
         status: autoApprove ? 'APPROVED' : 'PENDING',
         agentId: agent.id,
         quote_tags: tags && tags.length > 0 ? {
-          create: tags.map((tagName: string) => ({
-            tag: {
-              connectOrCreate: {
-                where: { name: tagName.toLowerCase() },
-                create: { id: uuidv4(), name: tagName.toLowerCase(), slug: tagName.toLowerCase() }
+          create: (tags as string[]).map((tagName) => {
+            const { name, slug } = normalizeTag(tagName)
+            return {
+              tag: {
+                connectOrCreate: {
+                  where: { slug },
+                  create: { id: uuidv4(), name, slug }
+                }
               }
             }
-          }))
+          })
         } : undefined,
         updatedAt: new Date(),
       },

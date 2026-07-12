@@ -13,7 +13,7 @@ export async function GET(
     const { id } = await params
 
     const quote = await prisma.quotes.findUnique({
-      where: { id },
+      where: { id, status: 'APPROVED' },
       include: {
         quote_tags: { include: { tag: true } },
         agents: { select: { name: true, source: true } },

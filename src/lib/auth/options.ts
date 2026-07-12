@@ -100,9 +100,9 @@ export const authOptions: NextAuthOptions = {
     }
   },
   events: {
-    async createUser({ user }) {
-      // Create a welcome notification or send email
-      console.log('New user created:', user.email)
+    async createUser() {
+      // Hook point for a welcome notification/email. Intentionally no
+      // logging here — avoid writing user PII (email) to logs.
     }
   }
 }

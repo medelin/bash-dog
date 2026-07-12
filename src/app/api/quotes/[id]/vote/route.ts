@@ -1,26 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { createHash } from 'crypto'
 import { v4 as uuidv4 } from 'uuid'
-
-// Hash IP address for privacy (like bash.org.pl - anonymous voting)
-function hashIP(ip: string): string {
-  return createHash('sha256').update(ip + process.env.NEXTAUTH_SECRET).digest('hex')
-}
-
-// Get client IP from request
-function getClientIP(request: NextRequest): string {
-  const forwarded = request.headers.get('x-forwarded-for')
-  const realIP = request.headers.get('x-real-ip')
-  
-  if (forwarded) {
-    return forwarded.split(',')[0].trim()
-  }
-  if (realIP) {
-    return realIP
-  }
-  return '127.0.0.1'
-}
+import { getClientIp, hashIp } from '@/lib/client-ip'
+import { checkRateLimit } from '@/lib/rate-limit'
 
 export async function POST(
   request: NextRequest,
@@ -39,152 +21,97 @@ export async function POST(
       )
     }
 
-    // Check if quote exists and is approved
-    const quote = await prisma.quotes.findUnique({
-      where: { id: quoteId },
-      select: { id: true, status: true, upvotes: true, downvotes: true, score: true }
-    })
-
-    if (!quote) {
+    // Anti-spoof, durable rate limit: 30 votes/min per real client IP.
+    const rl = await checkRateLimit('vote', getClientIp(request), 30, 60_000)
+    if (!rl.allowed) {
       return NextResponse.json(
-        { error: 'Quote not found' },
-        { status: 404 }
+        { error: 'Rate limit exceeded' },
+        { status: 429 }
       )
     }
 
-    if (quote.status !== 'APPROVED') {
-      return NextResponse.json(
-        { error: 'Cannot vote on unapproved quotes' },
-        { status: 403 }
-      )
-    }
+    // Get IP hash for anonymous voting (uses the trusted, non-spoofable IP).
+    const clientIP = getClientIp(request)
+    const ipHash = hashIp(clientIP)
 
-    // Get IP hash for anonymous voting
-    const clientIP = getClientIP(request)
-    const ipHash = hashIP(clientIP)
-
-    // Check for existing vote from this IP (bash.org.pl style - one vote per IP)
-    const existingVote = await prisma.votes.findFirst({
-      where: {
-        quoteId,
-        ipHash
-      }
-    })
-
-    let newScore: number
-    let newUpvotes: number
-    let newDownvotes: number
-
-    if (existingVote) {
-      if (existingVote.value === value) {
-        // Same vote - remove it (toggle off)
-        await prisma.votes.delete({
-          where: { id: existingVote.id }
-        })
-
-        // Recalculate score
-        if (value === 1) {
-          newUpvotes = quote.upvotes - 1
-          newDownvotes = quote.downvotes
-        } else {
-          newUpvotes = quote.upvotes
-          newDownvotes = quote.downvotes - 1
-        }
-        newScore = newUpvotes - newDownvotes
-
-        await prisma.quotes.update({
-          where: { id: quoteId },
-          data: {
-            upvotes: newUpvotes,
-            downvotes: newDownvotes,
-            score: newScore
-          }
-        })
-
-        return NextResponse.json({
-          success: true,
-          action: 'removed',
-          score: newScore,
-          upvotes: newUpvotes,
-          downvotes: newDownvotes,
-          userVote: null
-        })
-      } else {
-        // Different vote - change it
-        await prisma.votes.update({
-          where: { id: existingVote.id },
-          data: { value }
-        })
-
-        // Recalculate score (swing of 2: remove old vote, add new)
-        if (value === 1) {
-          // Changed from downvote to upvote
-          newUpvotes = quote.upvotes + 1
-          newDownvotes = quote.downvotes - 1
-        } else {
-          // Changed from upvote to downvote
-          newUpvotes = quote.upvotes - 1
-          newDownvotes = quote.downvotes + 1
-        }
-        newScore = newUpvotes - newDownvotes
-
-        await prisma.quotes.update({
-          where: { id: quoteId },
-          data: {
-            upvotes: newUpvotes,
-            downvotes: newDownvotes,
-            score: newScore
-          }
-        })
-
-        return NextResponse.json({
-          success: true,
-          action: 'changed',
-          score: newScore,
-          upvotes: newUpvotes,
-          downvotes: newDownvotes,
-          userVote: value
-        })
-      }
-    } else {
-      // New vote
-      await prisma.votes.create({
-        data: {
-          id: uuidv4(),
-          quoteId,
-          ipHash,
-          value
-        }
-      })
-
-      // Update quote score
-      if (value === 1) {
-        newUpvotes = quote.upvotes + 1
-        newDownvotes = quote.downvotes
-      } else {
-        newUpvotes = quote.upvotes
-        newDownvotes = quote.downvotes + 1
-      }
-      newScore = newUpvotes - newDownvotes
-
-      await prisma.quotes.update({
+    const result = await prisma.$transaction(async (tx) => {
+      const quote = await tx.quotes.findUnique({
         where: { id: quoteId },
-        data: {
-          upvotes: newUpvotes,
-          downvotes: newDownvotes,
-          score: newScore
-        }
+        select: { id: true, status: true }
       })
 
-      return NextResponse.json({
-        success: true,
-        action: 'created',
-        score: newScore,
-        upvotes: newUpvotes,
-        downvotes: newDownvotes,
-        userVote: value
+      if (!quote) {
+        return { status: 404 as const, body: { error: 'Quote not found' } }
+      }
+
+      if (quote.status !== 'APPROVED') {
+        return { status: 403 as const, body: { error: 'Cannot vote on unapproved quotes' } }
+      }
+
+      // Check for existing vote from this IP (bash.org.pl style - one vote per IP)
+      const existingVote = await tx.votes.findUnique({
+        where: { quoteId_ipHash: { quoteId, ipHash } }
       })
-    }
+
+      let action: 'created' | 'changed' | 'removed'
+      let userVote: number | null
+
+      if (existingVote && existingVote.value === value) {
+        // Same vote - remove it (toggle off)
+        await tx.votes.delete({ where: { id: existingVote.id } })
+        await tx.quotes.update({
+          where: { id: quoteId },
+          data: value === 1 ? { upvotes: { decrement: 1 } } : { downvotes: { decrement: 1 } }
+        })
+        action = 'removed'
+        userVote = null
+      } else if (existingVote) {
+        // Different vote - change it (swing of 2)
+        await tx.votes.update({ where: { id: existingVote.id }, data: { value } })
+        await tx.quotes.update({
+          where: { id: quoteId },
+          data:
+            value === 1
+              ? { upvotes: { increment: 1 }, downvotes: { decrement: 1 } }
+              : { upvotes: { decrement: 1 }, downvotes: { increment: 1 } }
+        })
+        action = 'changed'
+        userVote = value
+      } else {
+        // New vote
+        await tx.votes.create({ data: { id: uuidv4(), quoteId, ipHash, value } })
+        await tx.quotes.update({
+          where: { id: quoteId },
+          data: value === 1 ? { upvotes: { increment: 1 } } : { downvotes: { increment: 1 } }
+        })
+        action = 'created'
+        userVote = value
+      }
+
+      // Recompute score atomically from the counters we just wrote, in a
+      // single parameterized statement (no read-then-write race between
+      // concurrent voters on the same quote).
+      await tx.$executeRaw`UPDATE "quotes" SET "score" = "upvotes" - "downvotes" WHERE "id" = ${quoteId}`
+
+      const updated = await tx.quotes.findUniqueOrThrow({
+        where: { id: quoteId },
+        select: { score: true, upvotes: true, downvotes: true }
+      })
+
+      return {
+        status: 200 as const,
+        body: {
+          success: true,
+          action,
+          score: updated.score,
+          upvotes: updated.upvotes,
+          downvotes: updated.downvotes,
+          userVote
+        }
+      }
+    })
+
+    return NextResponse.json(result.body, { status: result.status })
   } catch (error) {
     console.error('Vote error:', error)
     return NextResponse.json(
@@ -201,16 +128,16 @@ export async function GET(
 ) {
   try {
     const { id: quoteId } = await params
-    
-    const clientIP = getClientIP(request)
-    const ipHash = hashIP(clientIP)
+
+    const clientIP = getClientIp(request)
+    const ipHash = hashIp(clientIP)
 
     const quote = await prisma.quotes.findUnique({
       where: { id: quoteId },
-      select: { 
-        id: true, 
-        score: true, 
-        upvotes: true, 
+      select: {
+        id: true,
+        score: true,
+        upvotes: true,
         downvotes: true,
         status: true
       }
@@ -224,11 +151,8 @@ export async function GET(
     }
 
     // Check if user has voted
-    const existingVote = await prisma.votes.findFirst({
-      where: {
-        quoteId,
-        ipHash
-      },
+    const existingVote = await prisma.votes.findUnique({
+      where: { quoteId_ipHash: { quoteId, ipHash } },
       select: { value: true }
     })
 
