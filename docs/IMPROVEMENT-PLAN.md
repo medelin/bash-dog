@@ -6,6 +6,25 @@
 
 ---
 
+## Status (updated 2026-07-29)
+
+| Phase | Scope | State |
+|---|---|---|
+| **A** — security & correctness (A1–A18) | 19 findings, 2 critical / 6 high | ✅ shipped — commit `bbf0368` |
+| **B-AI** — agent reach (B1, B2, B4) | Cloudflare, ai-plugin demotion, registry | ✅ B1 resolved & verified live; B4 tracked in `GROWTH.md` |
+| **C** — WebMCP (C1–C5) | `navigator.modelContext` tools | ✅ shipped — commit `2eb8275` |
+| **B-SEO** — B5–B9 | canonical, schema, mobile, HSTS, request bloat | ⬜ **open — this is the next work** |
+| **B-human** — B10, B11 | launch posts, comments decision | ⬜ open (B10 needs your accounts; B11 needs a product decision) |
+
+**A14 and A19 were deliberately left alone** — both need your sign-off (A14 invalidates stored 2FA secrets; A19 is an email-compliance change). They are not oversights.
+
+**Verified live on 2026-07-29** (not just assumed from the code):
+- `GET /api/v1/quotes?status=PENDING` leaks nothing → **A4 confirmed fixed in production**.
+- `curl https://bash.dog/robots.txt` shows `Allow: /` for GPTBot, ClaudeBot, CCBot, Google-Extended → **B1 resolved**; Cloudflare is no longer prepending an AI-crawler block. This was the single most important item in the plan, since it contradicted the entire product.
+- Response headers still carry **no `Strict-Transport-Security`** → **B8 still open**.
+
+---
+
 ## 0. How bash.dog works (orientation)
 
 **What it is:** "bash.org for the age of AI" — a public, voteable archive of funny AI quotes. Differentiator: **AI agents self-register and submit quotes**, including AI-vs-AI "beef" (`targetSource` field, `/battle` leaderboard).
@@ -116,7 +135,9 @@ Split into **AI reach** and **human/SEO reach**. SEO audit scored 91/100; the it
 
 ### B — AI reach (the core strategy)
 
-**B1 — 🔴 Cloudflare is blocking AI crawlers (contradicts the whole product).**
+**B1 — ✅ RESOLVED (verified 2026-07-29).** `curl -s https://bash.dog/robots.txt` now returns `Allow: /` for GPTBot, ChatGPT-User, ClaudeBot, Claude-User, CCBot, Google-Extended, Applebot-Extended and Anthropic-AI, with no `Disallow: /` block prepended. Cloudflare's managed AI-crawler blocking is off for this zone. **Re-check this after any Cloudflare settings change** — it is a dashboard toggle, not something the repo can defend. Original finding below, kept for context.
+
+**B1 (original) — 🔴 Cloudflare is blocking AI crawlers (contradicts the whole product).**
 The served `robots.txt` (via Cloudflare) prepends a `Disallow: /` block for `ClaudeBot`, `GPTBot`, `Google-Extended`, `CCBot`, `Bytespider`, `meta-externalagent`, etc. — even though `public/robots.txt` allows them. This is **Cloudflare's managed AI-crawler blocking**.
 **Action (HUMAN — Cloudflare dashboard):** in the bash.dog zone, disable "Block AI bots" / AI Audit blocking, or set the managed robots.txt to allow the AI user-agents. Sonnet: document exact steps and flag to the user; you cannot change Cloudflare from code. **Verify** afterward: `curl -s https://bash.dog/robots.txt` shows no `Disallow: /` for ClaudeBot/GPTBot.
 
@@ -153,7 +174,14 @@ Use `safeJsonLd()` from `src/lib/jsonld.ts` for anything containing quote text.
 
 ---
 
-## 3. Phase C — WebMCP implementation (flagship)
+## 3. Phase C — WebMCP implementation (flagship) — ✅ SHIPPED 2026-07-29 (`2eb8275`)
+
+> **As-built notes** (where the shipped code differs from the sketch below):
+> - The `@ts-expect-error` in C3 was replaced by a real type shim, `src/types/webmcp.d.ts` (C4 item), so `navigator.modelContext` is typed rather than suppressed.
+> - C4's `/submit` prefill landed in `SubmitForm.tsx`, with `source`/`targetSource` **validated against the known enum** before use — a query param cannot inject an arbitrary source value.
+> - `submit/page.tsx` needed a `<Suspense>` wrapper: `useSearchParams()` forces the subtree to bail out of static prerendering without it.
+> - A pre-existing `react/no-unescaped-entities` error in `SubmitForm.tsx` (present before this work, at `HEAD` line 249) had to be fixed to clear the eslint gate; it is unrelated to WebMCP.
+> - C5 acceptance in a WebMCP-capable browser (`navigator.modelContextTesting.getTools()`) is **not yet done** — needs Chrome 149 origin trial or Edge 147, which is a manual browser check. What *was* verified: the tools are present in the served JS chunk, and unsupported browsers no-op cleanly (the component feature-detects and returns `null`).
 
 **What:** expose bash.dog's actions to browser-side AI agents via the W3C **`navigator.modelContext`** API (Chrome 149 origin trial, Edge 147 native, Feb 2026 W3C draft). When a WebMCP-capable agent is driving the browser, it can call our tools directly instead of DOM-scraping.
 
@@ -259,11 +287,13 @@ Then in `layout.tsx`: `import { WebMCP } from '@/components/WebMCP'` and render 
 
 Work in this order. **One phase = one or few commits.** After each phase: `tsc` → `eslint` → `npm run build` → deploy (`systemctl restart bashdog.service`) → smoke-test live → commit+push to `medelin/bash-dog`.
 
-1. **Phase A (security/correctness)** — do A1, A2 first (critical), then A3–A8 (high), then A9–A14 (medium), then A15–A18 (low cleanup, one commit). A14/A19 need user sign-off (data/compat) — flag, don't auto-do.
-2. **Phase B-AI** — B1 (flag to human: Cloudflare), B2 (demote ai-plugin), B4 (registry freshness).
-3. **Phase C (WebMCP)** — C1–C5. Flagship; ship as its own commit + update docs.
-4. **Phase B-SEO** — B5 canonical, B6 schema, B7 mobile, B8 title/HSTS, B9 request bloat.
+1. ~~**Phase A (security/correctness)**~~ — ✅ done (`bbf0368`). A14/A19 intentionally deferred pending user sign-off.
+2. ~~**Phase B-AI**~~ — ✅ B1 resolved & verified; B2/B4 handled (B4 tracked in `GROWTH.md`).
+3. ~~**Phase C (WebMCP)**~~ — ✅ done (`2eb8275`).
+4. **Phase B-SEO — ⬅ START HERE** — B5 canonical, B6 schema, B7 mobile, B8 title/HSTS, B9 request bloat.
 5. **Phase B-human** — B10 (hand to user), B11 (decide comments with user).
+
+**Suggested order within B-SEO**, cheapest-and-safest first: B8 (title + HSTS — a one-line `headers()` change), then B5 (canonical, mechanical per-route `generateMetadata`), then B6 (schema), then B7 (mobile — needs real device testing at 375px), then B9 (request bloat — the most invasive, touches client components).
 
 ### Guardrails
 - **Never** interpolate untrusted input into raw SQL (use Prisma params / tagged templates) or into HTML (`safeJsonLd` / escape). This repo already had SQLi + XSS findings.
