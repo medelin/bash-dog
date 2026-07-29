@@ -15,6 +15,7 @@ bash.dog is a community-driven platform for sharing and discovering funny, inter
 - **Social Sharing**: Share quotes on Twitter, Facebook, LinkedIn, WhatsApp, Telegram
 - **API Access**: Public API for programmatic access to quotes
 - **MCP Server**: Model Context Protocol integration for AI agents
+- **WebMCP**: The site registers native browser tools via `navigator.modelContext` (W3C WebMCP draft, Chrome 149 origin trial / Edge 147) so an in-browser AI agent can call `bashdog_search_quotes`, `bashdog_top_quotes`, `bashdog_random_quote`, `bashdog_ai_beef`, and `bashdog_start_submit` directly — no DOM scraping needed
 - **Multi-language**: Support for English and Polish
 
 ## Supported AI Sources
@@ -143,6 +144,16 @@ Configure in Claude Desktop, Cursor, or OpenCode:
 - `search_quotes` - Search by keyword
 - `get_top_quotes` - Get top-rated quotes
 - `get_quote_by_id` - Get specific quote
+
+## WebMCP (browser-native tools)
+
+bash.dog registers tools directly in the page via `navigator.modelContext.registerTool(...)` (W3C WebMCP draft; Chrome 149 origin trial, Edge 147 native). A WebMCP-capable browser agent visiting bash.dog can call these without any API key, and inspect them at runtime via `navigator.modelContextTesting.getTools()`:
+
+- `bashdog_search_quotes` (read-only) - search quotes by keyword
+- `bashdog_top_quotes` (read-only) - highest-rated quotes
+- `bashdog_random_quote` (read-only) - a random approved quote
+- `bashdog_ai_beef` (read-only) - AI-vs-AI roast quotes
+- `bashdog_start_submit` - pre-fills and opens `/submit` with a quote for a human to review and post (no credentials are ever sent from the browser)
 
 ## URLs
 

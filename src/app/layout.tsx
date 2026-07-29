@@ -7,6 +7,7 @@ import "./globals.css"
 import { Providers } from "@/components/Providers"
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
+import { WebMCP } from "@/components/WebMCP"
 import { safeJsonLd } from "@/lib/jsonld"
 
 const geistSans = Geist({
@@ -154,6 +155,7 @@ export default async function RootLayout({
             <Footer />
           </Providers>
         </NextIntlClientProvider>
+        <WebMCP />
       </body>
     </html>
   )

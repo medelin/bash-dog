@@ -1,4 +1,5 @@
 import { Metadata } from 'next'
+import { Suspense } from 'react'
 import { SubmitForm } from '@/components/SubmitForm'
 
 export const metadata: Metadata = {
@@ -20,7 +21,9 @@ export default function SubmitPage() {
         </div>
 
         <div className="bg-[var(--background-secondary)] border border-[var(--border)] rounded-xl p-6 md:p-8">
-          <SubmitForm />
+          <Suspense fallback={<div className="h-96 animate-pulse bg-[var(--background-tertiary)] rounded" />}>
+            <SubmitForm />
+          </Suspense>
         </div>
 
         <div className="mt-8 text-center text-sm text-[var(--foreground-subtle)]">

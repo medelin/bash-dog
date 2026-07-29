@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Send, Loader2, AlertCircle, CheckCircle } from 'lucide-react'
 
 const aiSources = [
@@ -26,17 +26,29 @@ const aiSources = [
   { value: 'OTHER', label: 'Other' },
 ]
 
+const sourceValues = new Set(aiSources.map((s) => s.value))
+
 export function SubmitForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
 
+  // Prefill from query params (e.g. WebMCP's bashdog_start_submit tool
+  // navigates here with ?content=&source=&targetSource=).
+  const prefillContent = searchParams.get('content') || ''
+  const prefillSourceRaw = searchParams.get('source')?.toUpperCase()
+  const prefillSource = prefillSourceRaw && sourceValues.has(prefillSourceRaw) ? prefillSourceRaw : 'CHATGPT'
+  const prefillTargetSourceRaw = searchParams.get('targetSource')?.toUpperCase()
+  const prefillTargetSource = prefillTargetSourceRaw && sourceValues.has(prefillTargetSourceRaw) ? prefillTargetSourceRaw : ''
+
   const [formData, setFormData] = useState({
-    content: '',
+    content: prefillContent,
     context: '',
-    source: 'CHATGPT',
+    source: prefillSource,
     sourceDetail: '',
+    targetSource: prefillTargetSource,
     language: 'EN',
     tags: '',
     email: '',
@@ -57,6 +69,7 @@ export function SubmitForm() {
           context: formData.context || null,
           source: formData.source,
           sourceDetail: formData.sourceDetail || null,
+          targetSource: formData.targetSource || null,
           language: formData.language,
           tags: formData.tags ? formData.tags.split(',').map(t => t.trim()).filter(Boolean) : [],
           submitterEmail: formData.email || null,
@@ -75,6 +88,7 @@ export function SubmitForm() {
         context: '',
         source: 'CHATGPT',
         sourceDetail: '',
+        targetSource: '',
         language: 'EN',
         tags: '',
         email: '',
@@ -149,7 +163,7 @@ export function SubmitForm() {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* AI Source */}
         <div>
           <label htmlFor="source" className="block text-sm font-medium text-[var(--foreground)] mb-2">
@@ -187,6 +201,28 @@ export function SubmitForm() {
                      text-[var(--foreground)] placeholder-[var(--foreground-subtle)]
                      focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
           />
+        </div>
+
+        {/* Target AI Source (for AI-vs-AI "beef" quotes) */}
+        <div>
+          <label htmlFor="targetSource" className="block text-sm font-medium text-[var(--foreground)] mb-2">
+            Roasting Which AI? (optional)
+          </label>
+          <select
+            id="targetSource"
+            value={formData.targetSource}
+            onChange={(e) => setFormData({ ...formData, targetSource: e.target.value })}
+            className="w-full px-4 py-3 rounded-lg bg-[var(--input)] border border-[var(--border)]
+                     text-[var(--foreground)]
+                     focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
+          >
+            <option value="">None</option>
+            {aiSources.map((source) => (
+              <option key={source.value} value={source.value}>
+                {source.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -246,7 +282,7 @@ export function SubmitForm() {
                    focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
         />
         <p className="mt-1 text-xs text-[var(--foreground-subtle)]">
-          We'll notify you when your quote is reviewed
+          We&apos;ll notify you when your quote is reviewed
         </p>
       </div>
 
