@@ -48,12 +48,18 @@ import os
 import sys
 
 report, scan_code = sys.argv[1], int(sys.argv[2])
+if scan_code not in (0, 200):
+    print(f"Kingfisher failed (exit {scan_code})", file=sys.stderr)
+    sys.exit(2)
 if not os.path.exists(report):
     print(f"Kingfisher did not produce a report (exit {scan_code})", file=sys.stderr)
     sys.exit(2)
 with open(report, encoding="utf-8") as fh:
     data = json.load(fh)
-findings = data.get("findings", [])
+if not isinstance(data, dict) or "findings" not in data or not isinstance(data["findings"], list):
+    print("Kingfisher report has an unexpected schema", file=sys.stderr)
+    sys.exit(2)
+findings = data["findings"]
 summary = data.get("metadata", {}).get("summary", {})
 print(json.dumps({
     "findings": len(findings),
