@@ -37,6 +37,7 @@ set +e
   --format=json \
   --output="$REPORT" \
   --no-update-check \
+  --quiet \
   --jobs=4
 scan_code=$?
 set -e
